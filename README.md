@@ -226,3 +226,86 @@ After completing this sprint, I will test the following:
 6. Submit the form with an empty player name, agent, or map.
 7. Submit the form with negative values or zero rounds played.
 8. Submit the form with KAST Rounds greater than Rounds Played.
+
+
+
+## Web Service API Details ##
+
+### Sprint 4 - REST API, Client, GraphQL, Unit Tests, Swagger and OAuth ###
+
+For Sprint 4, I am adding a REST API to the application so that the match data can be accessed by other applications. I am also adding a client application, GraphQL, unit tests, Swagger, and an OAuth secured service.
+
+### REST API ###
+
+Base path: `http://localhost:8080/api/ValorantMatchService/v1/matches`
+
+| Service | Method | Path | Response |
+|:---|:---:|:---|:---|
+| Get all matches | GET | `/matches` | 200 with the list, 204 if there are no matches |
+| Get one match | GET | `/matches/{id}` | 200 with the match, 404 if not found |
+| Add a match | POST | `/matches` | 201 with the saved match, 400 if the data is not valid |
+| Update a match | PUT | `/matches/{id}` | 200 with the saved match, 400 if not valid, 404 if not found |
+| Delete a match | DELETE | `/matches/{id}` | 204 if deleted, 404 if not found |
+
+The add and update services use the same validation rules as Sprint 3, including the business rule that KAST Rounds cannot be greater than Rounds Played. If the data is not valid, a **400 Bad Request** is returned with the list of errors and the match is not saved.
+
+### Client ###
+
+The client is a console application in `Project/console_application_client_which_calls_rest`. It is based on the class example client and calls the REST api using `HttpURLConnection` and Gson.
+
+The menu allows the user to Add (POST), Update (PUT), View (GET) and Delete (DELETE) matches. The web application must be running on port 8080.
+
+### GraphQL ###
+
+GraphQL is set up to view and add matches at `http://localhost:8080/graphiql`.
+
+Example query:
+
+```graphql
+query {
+  matches {
+    matchId
+    playerName
+    agent
+    kills
+  }
+}
+```
+
+Example mutation:
+
+```graphql
+mutation {
+  createMatch(input: {playerName: "GraphQLPlayer", agent: "Sage", mapName: "Bind",
+    kills: 12, deaths: 10, assists: 9, damage: 2100, rounds: 20, kastRounds: 15}) {
+    matchId
+    playerName
+  }
+}
+```
+
+### Unit Tests ###
+
+The unit tests are in `src/test/java`.
+
+- `ValorantMatchServiceTest` - Tests the REST service with a mocked repository (valid post returns 201, invalid field returns 400, KAST rule returns 400, get one returns 200, get one not found returns 404, delete not found returns 404).
+- `ValorantMatchBOTest` - Tests the KDA, ACS and KAST calculations and the KAST validation rule.
+
+### Swagger ###
+
+Swagger is used to view and test the REST api at `http://localhost:8080/swagger-ui.html`.
+
+### OAuth ###
+
+The services under `/apisecure/v1` are secured using OAuth. A Google ID token (JWT) must be sent in the `Authorization: Bearer <token>` header. The token can be obtained from the Google OAuth 2.0 Playground using the Google OAuth2 API v2.
+
+| Service | Method | Path |
+|:---|:---:|:---|
+| Get all matches (secured) | GET | `/apisecure/v1/matches` |
+| Get the logged in user's profile | GET | `/apisecure/v1/user-profile` |
+
+If no token or an invalid token is sent, a **401 Unauthorized** is returned.
+
+### Postman ###
+
+Postman is used to test each service, including invalid data (400), not found (404), and the secured service with and without a token (401 and 200).
