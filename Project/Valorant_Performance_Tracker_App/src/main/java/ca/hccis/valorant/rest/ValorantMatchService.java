@@ -1,9 +1,14 @@
 package ca.hccis.valorant.rest;
 
+import ca.hccis.valorant.bo.ValorantMatchValidationBO;
 import ca.hccis.valorant.jpa.entity.ValorantMatch;
 import ca.hccis.valorant.repositories.ValorantMatchRepository;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -20,10 +25,12 @@ import java.util.List;
 public class ValorantMatchService {
 
     private final ValorantMatchRepository repo;
+    private final DefaultErrorAttributes errorAttributes;
 
     @Autowired
-    public ValorantMatchService(ValorantMatchRepository repo) {
+    public ValorantMatchService(ValorantMatchRepository repo, DefaultErrorAttributes errorAttributes) {
         this.repo = repo;
+        this.errorAttributes = errorAttributes;
     }
 
     @GetMapping
@@ -60,10 +67,17 @@ public class ValorantMatchService {
     }
 
     @PostMapping
-    public ResponseEntity<ValorantMatch> create(@RequestBody ValorantMatch obj) {
+    public ResponseEntity<?> create(@Valid @RequestBody ValorantMatch obj , BindingResult bindingResult) {
+        List<String>errors = new ArrayList<>();
+        for (FieldError error : bindingResult.getFieldErrors()){
+            errors.add(error.getField() + ": " + error.getDefaultMessage());
+        }
+        errors.addAll(ValorantMatchValidationBO.validateKastRounds(obj));
 
+        if (!errors.isEmpty()){
+            return ResponseEntity.badRequest().body(errors);
+        }
         ValorantMatch saved = repo.save(obj);
-
         return ResponseEntity.ok(saved);
     }
 
