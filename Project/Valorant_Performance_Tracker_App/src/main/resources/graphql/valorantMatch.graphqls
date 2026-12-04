@@ -33,4 +33,6 @@ type Mutation {
   createMatch(input: ValorantMatchInput!): ValorantMatch!
   updateMatch(id: Int!, input: ValorantMatchInput!): ValorantMatch!
   deleteMatch(id: Int!): Boolean!
+
+
 }

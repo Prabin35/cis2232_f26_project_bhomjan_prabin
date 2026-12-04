@@ -26,7 +26,7 @@ public class ValorantMatchGraphQLController {
         repo.findAll().forEach(all::add);
         return all;
     }
-
+    
     @QueryMapping
     public ValorantMatch matchById(@Argument Integer id) {
         Optional<ValorantMatch> opt = repo.findById(id);

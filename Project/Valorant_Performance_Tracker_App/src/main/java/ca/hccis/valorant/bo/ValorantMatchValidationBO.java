@@ -5,7 +5,6 @@ import ca.hccis.valorant.jpa.entity.ValorantMatch;
 import java.util.ArrayList;
 
 public class ValorantMatchValidationBO {
-
     /**
      * KAST rounds are a subset of the rounds played, so they can not be
      * greater than the rounds played.
@@ -21,8 +20,7 @@ public class ValorantMatchValidationBO {
                 && match.getKastRounds() > match.getRounds()) {
             errors.add("KAST rounds can not be greater than rounds played");
         }
-
         return errors;
-    }
 
+    }
 }
