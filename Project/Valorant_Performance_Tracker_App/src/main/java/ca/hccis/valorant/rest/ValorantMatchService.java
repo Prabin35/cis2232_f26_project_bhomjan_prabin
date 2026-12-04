@@ -5,7 +5,8 @@ import ca.hccis.valorant.jpa.entity.ValorantMatch;
 import ca.hccis.valorant.repositories.ValorantMatchRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
+//import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
@@ -25,12 +26,11 @@ import java.util.List;
 public class ValorantMatchService {
 
     private final ValorantMatchRepository repo;
-    private final DefaultErrorAttributes errorAttributes;
+   // private final DefaultErrorAttributes errorAttributes;
 
     @Autowired
-    public ValorantMatchService(ValorantMatchRepository repo, DefaultErrorAttributes errorAttributes) {
+    public ValorantMatchService(ValorantMatchRepository repo) {
         this.repo = repo;
-        this.errorAttributes = errorAttributes;
     }
 
     @GetMapping
@@ -52,7 +52,7 @@ public class ValorantMatchService {
 
         return repo.findById(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.noContent().build());
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
@@ -61,9 +61,9 @@ public class ValorantMatchService {
         return repo.findById(id)
                 .map(entity -> {
                     repo.delete(entity);
-                    return ResponseEntity.ok().<Void>build();
+                    return ResponseEntity.noContent().<Void>build();
                 })
-                .orElse(ResponseEntity.noContent().build());
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
@@ -78,16 +78,34 @@ public class ValorantMatchService {
             return ResponseEntity.badRequest().body(errors);
         }
         ValorantMatch saved = repo.save(obj);
-        return ResponseEntity.ok(saved);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ValorantMatch> update(
+    public ResponseEntity<?> update(
             @PathVariable Integer id,
-            @RequestBody ValorantMatch obj) {
+            @Valid @RequestBody ValorantMatch obj,
+            BindingResult bindingResult) {
 
+        //If there is no match with this id, there is nothing to update.
+        if (!repo.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        //Collect all the problems with the match in one list.
+        List<String> errors = new ArrayList<>();
+        for (FieldError error : bindingResult.getFieldErrors()) {
+            errors.add(error.getField() + ": " + error.getDefaultMessage());
+        }
+        errors.addAll(ValorantMatchValidationBO.validateKastRounds(obj));
+
+        //If there is any problem, send 400 and do not save.
+        if (!errors.isEmpty()) {
+            return ResponseEntity.badRequest().body(errors);
+        }
+
+        //Use the id from the address so the existing match is updated.
         obj.setMatchId(id);
-
         return ResponseEntity.ok(repo.save(obj));
     }
 }
