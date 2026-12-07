@@ -309,3 +309,68 @@ If no token or an invalid token is sent, a **401 Unauthorized** is returned.
 ### Postman ###
 
 Postman is used to test each service, including invalid data (400), not found (404), and the secured service with and without a token (401 and 200).
+
+
+
+
+## External API Details ##
+
+### Assignment 4 - Valorant API ###
+
+For Assignment 4, I am calling an external API from the application. I am using the Valorant API (https://valorant-api.com), which was approved by the instructor. It is free and does not need an API key.
+
+The API is accessed from the **Game Data** item in the main menu.
+
+### Endpoints Used ###
+
+| Data | Method | URL |
+|:---|:---:|:---|
+| Agents | GET | `https://valorant-api.com/v1/agents?isPlayableCharacter=true` |
+| Weapons | GET | `https://valorant-api.com/v1/weapons` |
+
+### JSON Structure ###
+
+The json returned is more complex than the pirate translator example. It has objects and arrays nested several levels deep:
+
+```
+agents:  data[] -> agent -> role { }
+                         -> abilities[ ]
+                         -> backgroundGradientColors[ ]
+
+weapons: data[] -> weapon -> weaponStats { } -> adsStats { }
+                                              -> altShotgunStats { }
+                                              -> airBurstStats { }
+                                              -> damageRanges[ ]
+                          -> shopData { } -> gridPosition { }
+                          -> skins[ ] -> chromas[ ]
+                                      -> levels[ ]
+```
+
+Gson is used to convert the json into Java classes in the `ca.hccis.valorant.entity.api` package. Some values can be null (the melee knife has no stats or shop data), and the application handles this.
+
+### Pages ###
+
+| Page | Description |
+|:---|:---|
+| Agents | Lists all agents with their role. Can filter by role or search by name. |
+| Agent Details | Shows all agent information, the role and each ability. |
+| Weapons | Lists all weapons sorted by cost. Can search by name. |
+| Weapon Details | Shows shop data, stats, aim down sights, damage by range, skins and a shots-to-kill table. |
+
+When an agent or weapon details page is opened, all of its attributes are also displayed to the console.
+
+### Classes ###
+
+- `ValorantApiController` - Handles the Game Data pages.
+- `ValorantApiBO` - Calls the API, converts the json, and does the search, sort and calculations.
+- `CisUtilityApi` - Sends the GET request using `java.net.http.HttpClient`.
+- `TextUtility` - Cleans up text from the API for display.
+
+### Calculations ###
+
+- **Shots to kill:** `150 / damage per shot`, rounded up, for head, body and legs at each range. For shotguns, the damage is multiplied by the number of pellets.
+- **Close range body DPS:** `body damage x pellets x fire rate`.
+
+### Testing ###
+
+`ValorantApiBOTest` tests the json parsing, search, sort and calculations using sample json, so it does not need the internet.
