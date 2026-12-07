@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
@@ -30,6 +29,15 @@
                 <div class="accent-background navbar-dropdown">
                     <a th:href="@{/valorantmatch}" class="accent navbar-item">View</a>
                     <a th:href="@{/valorantmatch/list/edit}" class="accent navbar-item">List Edit</a>
+                </div>
+            </div>
+
+            <!-- A4 - Valorant API (valorant-api.com) -->
+            <div class="navbar-item has-dropdown is-hoverable">
+                <a th:href="@{/valorantapi/agents}" href="/valorantapi/agents" class="accent navbar-link">Game Data</a>
+                <div class="accent-background navbar-dropdown">
+                    <a th:href="@{/valorantapi/agents}" class="accent navbar-item">Agents</a>
+                    <a th:href="@{/valorantapi/weapons}" class="accent navbar-item">Weapons</a>
                 </div>
             </div>
 

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- A4 - Valorant API: list of agents -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: headerFragment"></head>
+<body>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+<section class="section">
+    <div class="container">
+        <h1 class="title">Valorant Agents</h1>
+        <p class="subtitle is-6">Live data from <a href="https://valorant-api.com" target="_blank">valorant-api.com</a></p>
+
+        <p class="error" style="color:#FF4655;font-weight:bold"
+           th:if="${not #strings.isEmpty(messageError)}" th:text="${messageError}"></p>
+
+        <!-- Search by name -->
+        <form th:action="@{/valorantapi/agent}" method="get" style="margin-bottom:12px">
+            <label for="name">Agent name</label>
+            <input type="text" id="name" name="name" placeholder="ex. Jett"/>
+            <button type="submit" class="button is-small">Search</button>
+        </form>
+
+        <!-- Filter by role -->
+        <div style="margin-bottom:16px">
+            <strong>Role:</strong>
+            <a class="button is-small" th:href="@{/valorantapi/agents}">All</a>
+            <a th:each="r : ${roles}" class="button is-small"
+               th:classappend="${r == selectedRole} ? 'is-danger'"
+               th:href="@{/valorantapi/agents(role=${r})}" th:text="${r}"></a>
+        </div>
+
+        <p th:if="${roleDescription != null}" th:text="${roleDescription}" style="margin-bottom:16px"></p>
+
+        <table class="table is-striped is-fullwidth is-hoverable">
+            <thead>
+            <tr>
+                <th></th>
+                <th>Agent</th>
+                <th>Role</th>
+                <th>Abilities</th>
+                <th>Free to play</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${agents}">
+                <td><img th:src="${a.displayIcon}" alt="" style="height:40px"/></td>
+                <td th:text="${a.displayName}"></td>
+                <td th:text="${a.roleName}"></td>
+                <td th:text="${a.abilities.size()}"></td>
+                <td th:text="${a.baseContent} ? 'Yes' : 'No'"></td>
+                <td><a class="button is-small is-danger" th:href="@{/valorantapi/agent(name=${a.displayName})}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

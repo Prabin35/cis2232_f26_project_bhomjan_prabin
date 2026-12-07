@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- A4 - Valorant API: list of weapons -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: headerFragment"></head>
+<body>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+<section class="section">
+    <div class="container">
+        <h1 class="title">Valorant Weapons</h1>
+        <p class="subtitle is-6">Live data from <a href="https://valorant-api.com" target="_blank">valorant-api.com</a>, cheapest first</p>
+
+        <p class="error" style="color:#FF4655;font-weight:bold"
+           th:if="${not #strings.isEmpty(messageError)}" th:text="${messageError}"></p>
+
+        <form th:action="@{/valorantapi/weapon}" method="get" style="margin-bottom:16px">
+            <label for="name">Weapon name</label>
+            <input type="text" id="name" name="name" placeholder="ex. Vandal"/>
+            <button type="submit" class="button is-small">Search</button>
+        </form>
+
+        <table class="table is-striped is-fullwidth is-hoverable">
+            <thead>
+            <tr>
+                <th></th>
+                <th>Weapon</th>
+                <th>Type</th>
+                <th>Cost</th>
+                <th>Magazine</th>
+                <th>Fire rate</th>
+                <th>Skins</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="w : ${weapons}">
+                <td><img th:src="${w.displayIcon}" alt="" style="height:32px"/></td>
+                <td th:text="${w.displayName}"></td>
+                <td th:text="${w.typeName}"></td>
+                <td th:text="${w.shopData == null} ? 'Free' : ${w.cost}"></td>
+                <td th:text="${w.weaponStats == null} ? '-' : ${w.weaponStats.magazineSize}"></td>
+                <td th:text="${w.weaponStats == null} ? '-' : ${#numbers.formatDecimal(w.weaponStats.fireRate, 1, 2)}"></td>
+                <td th:text="${w.realSkinCount}"></td>
+                <td><a class="button is-small is-danger" th:href="@{/valorantapi/weapon(name=${w.displayName})}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

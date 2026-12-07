@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!-- A4 - Valorant API: one weapon with stats, damage ranges, shop data and skins -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: headerFragment"></head>
+<body>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+<section class="section">
+    <div class="container">
+        <a class="button is-small" th:href="@{/valorantapi/weapons}">&larr; All weapons</a>
+
+        <h1 class="title" style="margin-top:16px" th:text="${weapon.displayName}"></h1>
+        <img th:src="${weapon.displayIcon}" alt="" style="max-height:120px"/>
+
+        <div class="columns" style="margin-top:16px">
+            <!-- General + shop -->
+            <div class="column">
+                <h2 class="title is-5">General</h2>
+                <table class="table is-fullwidth">
+                    <tbody>
+                    <tr><th>Category</th><td th:text="${weapon.categoryName}"></td></tr>
+                    <tr><th>UUID</th><td th:text="${weapon.uuid}"></td></tr>
+                    <tr><th>Default skin UUID</th><td th:text="${weapon.defaultSkinUuid}"></td></tr>
+                    <tr><th>Kill feed icon</th><td><img th:src="${weapon.killStreamIcon}" alt="" style="height:24px;background:#0f1923;padding:2px"/></td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="title is-5">Shop</h2>
+                <p th:if="${weapon.shopData == null}">Not sold in the shop (every player always has it).</p>
+                <table th:if="${weapon.shopData != null}" class="table is-fullwidth">
+                    <tbody>
+                    <tr><th>Cost</th><td th:text="${weapon.shopData.cost} + ' credits'"></td></tr>
+                    <tr><th>Shop category</th><td th:text="${weapon.shopData.categoryText} + ' (' + ${weapon.shopData.category} + ')'"></td></tr>
+                    <tr th:if="${weapon.shopData.gridPosition != null}"><th>Buy menu position</th>
+                        <td th:text="'Row ' + ${weapon.shopData.gridPosition.row} + ', column ' + ${weapon.shopData.gridPosition.column}"></td></tr>
+                    <tr><th>Can be dropped</th><td th:text="${weapon.shopData.canBeTrashed} ? 'Yes' : 'No'"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Stats -->
+            <div class="column">
+                <h2 class="title is-5">Stats</h2>
+                <p th:if="${weapon.weaponStats == null}">No combat stats (melee weapon).</p>
+                <table th:if="${weapon.weaponStats != null}" th:with="s=${weapon.weaponStats}" class="table is-fullwidth">
+                    <tbody>
+                    <tr><th>Fire rate</th><td th:text="${#numbers.formatDecimal(s.fireRate, 1, 2)} + ' rounds/sec'"></td></tr>
+                    <tr><th>Magazine size</th><td th:text="${s.magazineSize}"></td></tr>
+                    <tr><th>Reload time</th><td th:text="${#numbers.formatDecimal(s.reloadTimeSeconds, 1, 2)} + ' sec'"></td></tr>
+                    <tr><th>Equip time</th><td th:text="${#numbers.formatDecimal(s.equipTimeSeconds, 1, 2)} + ' sec'"></td></tr>
+                    <tr><th>Run speed</th><td th:text="${#numbers.formatDecimal(s.runSpeedMultiplier * 100, 1, 0)} + '%'"></td></tr>
+                    <tr><th>First shot spread</th><td th:text="${#numbers.formatDecimal(s.firstBulletAccuracy, 1, 2)} + ' degrees'"></td></tr>
+                    <tr><th>Pellets per shot</th><td th:text="${s.shotgunPelletCount}"></td></tr>
+                    <tr><th>Wall penetration</th><td th:text="${s.wallPenetrationName}"></td></tr>
+                    <tr><th>Fire mode</th><td th:text="${s.fireModeName}"></td></tr>
+                    <tr><th>Special feature</th><td th:text="${s.featureName}"></td></tr>
+                    <tr><th>Alt fire</th><td th:text="${s.altFireName}"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:if="${weapon.weaponStats != null}" th:with="s=${weapon.weaponStats}">
+            <!-- Nested alt-fire objects (only some weapons have them) -->
+            <div class="columns">
+                <div class="column" th:if="${s.adsStats != null}">
+                    <h2 class="title is-5">Aim Down Sights</h2>
+                    <table class="table is-fullwidth">
+                        <tbody>
+                        <tr><th>Zoom</th><td th:text="${#numbers.formatDecimal(s.adsStats.zoomMultiplier, 1, 2)} + 'x'"></td></tr>
+                        <tr><th>ADS fire rate</th><td th:text="${#numbers.formatDecimal(s.adsStats.fireRate, 1, 2)} + ' rounds/sec'"></td></tr>
+                        <tr><th>ADS run speed</th><td th:text="${#numbers.formatDecimal(s.adsStats.runSpeedMultiplier * 100, 1, 0)} + '%'"></td></tr>
+                        <tr><th>Burst count</th><td th:text="${s.adsStats.burstCount}"></td></tr>
+                        <tr><th>ADS first shot</th><td th:text="${#numbers.formatDecimal(s.adsStats.firstBulletAccuracy, 1, 2)} + ' degrees'"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="column" th:if="${s.altShotgunStats != null}">
+                    <h2 class="title is-5">Alt Fire Shotgun</h2>
+                    <table class="table is-fullwidth">
+                        <tbody>
+                        <tr><th>Pellets</th><td th:text="${s.altShotgunStats.shotgunPelletCount}"></td></tr>
+                        <tr><th>Burst rate</th><td th:text="${#numbers.formatDecimal(s.altShotgunStats.burstRate, 1, 2)}"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="column" th:if="${s.airBurstStats != null}">
+                    <h2 class="title is-5">Air Burst</h2>
+                    <table class="table is-fullwidth">
+                        <tbody>
+                        <tr><th>Pellets</th><td th:text="${s.airBurstStats.shotgunPelletCount}"></td></tr>
+                        <tr><th>Burst distance</th><td th:text="${#numbers.formatDecimal(s.airBurstStats.burstDistance, 1, 1)} + ' m'"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Array of damage ranges + calculation -->
+            <div class="columns">
+                <div class="column">
+                    <h2 class="title is-5">Damage by Range</h2>
+                    <table class="table is-striped is-fullwidth">
+                        <thead><tr><th>Range</th><th>Head</th><th>Body</th><th>Legs</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${s.damageRanges}">
+                            <td th:text="${#numbers.formatDecimal(d.rangeStartMeters, 1, 0)} + ' - ' + ${#numbers.formatDecimal(d.rangeEndMeters, 1, 0)} + ' m'"></td>
+                            <td th:text="${#numbers.formatDecimal(d.headDamage, 1, 1)}"></td>
+                            <td th:text="${#numbers.formatDecimal(d.bodyDamage, 1, 1)}"></td>
+                            <td th:text="${#numbers.formatDecimal(d.legDamage, 1, 1)}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="column">
+                    <h2 class="title is-5" th:text="'Shots to Kill (' + ${playerHealth} + ' HP, no shields)'"></h2>
+                    <p th:if="${s.shotgunPelletCount > 1}" th:text="'Shotgun - assumes all ' + ${s.shotgunPelletCount} + ' pellets hit'"></p>
+                    <table class="table is-striped is-fullwidth">
+                        <thead><tr><th>Range</th><th>Head</th><th>Body</th><th>Legs</th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${shotsToKill}">
+                            <td th:text="${row.range}"></td>
+                            <td th:text="${row.head}"></td>
+                            <td th:text="${row.body}"></td>
+                            <td th:text="${row.legs}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Close range body DPS:</strong> <span th:text="${#numbers.formatDecimal(bodyDps, 1, 1)}"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Array of skins (each with arrays of chromas and levels) -->
+        <h2 class="title is-5">Skins</h2>
+        <table class="table is-fullwidth" style="max-width:600px">
+            <tbody>
+            <tr><th>Skins in the game</th><td th:text="${weapon.realSkinCount}"></td></tr>
+            <tr><th>Total colour chromas</th><td th:text="${weapon.totalChromas}"></td></tr>
+            <tr th:if="${weapon.mostUpgradedSkin != null}"><th>Most upgrade levels</th>
+                <td th:text="${weapon.mostUpgradedSkin.displayName} + ' (' + ${weapon.mostUpgradedSkin.levels.size()} + ' levels, ' + ${weapon.mostUpgradedSkin.chromas.size()} + ' chromas)'"></td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- A4 - Valorant API: one agent with role and abilities -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: headerFragment"></head>
+<body>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+<section class="section">
+    <div class="container">
+        <a class="button is-small" th:href="@{/valorantapi/agents}">&larr; All agents</a>
+
+        <div class="columns" style="margin-top:16px">
+            <div class="column is-one-third">
+                <img th:src="${agent.fullPortrait}" alt="" style="max-height:420px"
+                     th:style="'max-height:420px;background:linear-gradient(#' + ${agent.backgroundGradientColors.size() > 0 ? agent.backgroundGradientColors[0] : '0f1923ff'} + ', #0f1923ff)'"/>
+            </div>
+            <div class="column">
+                <h1 class="title" th:text="${agent.displayName}"></h1>
+                <p th:text="${agent.cleanDescription}"></p>
+
+                <table class="table is-fullwidth" style="margin-top:16px">
+                    <tbody>
+                    <tr><th>UUID</th><td th:text="${agent.uuid}"></td></tr>
+                    <tr><th>Developer name</th><td th:text="${agent.developerName}"></td></tr>
+                    <tr><th>Character tags</th>
+                        <td th:text="${agent.characterTags.isEmpty()} ? 'None' : ${#strings.listJoin(agent.characterTags, ', ')}"></td></tr>
+                    <tr><th>Playable</th><td th:text="${agent.playableCharacter} ? 'Yes' : 'No'"></td></tr>
+                    <tr><th>Base content</th><td th:text="${agent.baseContent} ? 'Yes (free agent)' : 'No (must be unlocked)'"></td></tr>
+                    <tr><th>Available for test</th><td th:text="${agent.availableForTest} ? 'Yes' : 'No'"></td></tr>
+                    <tr><th>Portrait facing</th><td th:text="${agent.fullPortraitRightFacing} ? 'Right' : 'Left'"></td></tr>
+                    <tr><th>Background colours</th>
+                        <td><span th:each="c : ${agent.backgroundGradientColors}"
+                                  th:style="'display:inline-block;width:22px;height:22px;margin-right:4px;border:1px solid #ccc;background:#' + ${c}"
+                                  th:title="'#' + ${c}"></span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 class="title is-4">Role</h2>
+        <div th:if="${agent.role != null}" class="media">
+            <div class="media-left"><img th:src="${agent.role.displayIcon}" alt="" style="height:48px;background:#0f1923;padding:6px"/></div>
+            <div class="media-content">
+                <strong th:text="${agent.role.displayName}"></strong>
+                <p th:text="${agent.role.cleanDescription}"></p>
+                <small th:text="'UUID: ' + ${agent.role.uuid}"></small>
+            </div>
+        </div>
+
+        <h2 class="title is-4" style="margin-top:24px" th:text="'Abilities (' + ${agent.abilities.size()} + ')'"></h2>
+        <div th:each="ab : ${agent.abilities}" class="media">
+            <div class="media-left">
+                <img th:if="${ab.displayIcon != null}" th:src="${ab.displayIcon}" alt=""
+                     style="height:48px;background:#0f1923;padding:6px"/>
+            </div>
+            <div class="media-content">
+                <strong th:text="${ab.displayName}"></strong>
+                <span class="tag" th:text="${ab.slot}"></span>
+                <p th:text="${ab.cleanDescription}"></p>
+            </div>
+        </div>
+    </div>
+</section>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>
