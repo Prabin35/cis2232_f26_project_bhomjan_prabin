@@ -374,3 +374,55 @@ When an agent or weapon details page is opened, all of its attributes are also d
 ### Testing ###
 
 `ValorantApiBOTest` tests the json parsing, search, sort and calculations using sample json, so it does not need the internet.
+
+
+
+## Code Quality and Final Details ##
+
+### Sprint 5 - Standards, Search, Validation and Final QA ###
+
+This sprint focused on cleaning up the code, adding another search method, adding another business rule, and checking the repository, README and documentation before the final demo.
+
+### Coding Standards ###
+
+The main business controller (`ValorantMatchController`) was updated to follow the course coding standards:
+
+- Javadoc comment for the class and for every method, including `@param`, `@return`, `@author` and `@since`.
+- Consistent naming (camelCase for methods and variables, a clear name for each method).
+- Consistent formatting and short comments inside the methods to explain the logic.
+
+The repository, validation BO and REST service (`ValorantMatchService`) also have Javadoc on every method.
+
+### Search by Another Field ###
+
+A new Spring Data JPA method was added to `ValorantMatchRepository`. Spring creates the query from the method name.
+
+| Method | Description |
+|:---|:---|
+| `findByPlayerNameContaining(String name)` | Finds matches where the player name contains the text entered (used by the search box on the list page). |
+| `findByAgentContaining(String agent)` | Finds matches where the agent name contains the text entered. |
+
+### Business Validation ###
+
+Business rules are checked in `ValorantMatchValidationBO`. These are not Spring annotations; they compare fields with each other. The `validateMatch()` method runs all of the rules and is used by both the web form (`ValorantMatchController`) and the REST API (`ValorantMatchService`).
+
+| Rule | Message |
+|:---|:---|
+| KAST Rounds cannot be greater than Rounds Played | KAST rounds can not be greater than rounds played |
+| Deaths cannot be greater than Rounds Played | Deaths can not be greater than rounds played (a player can only die once per round) |
+
+If a rule fails on the web form, the add page is shown again with the message. If a rule fails in the REST API, a `400 Bad Request` is returned with the message.
+
+### List and Add Formatting ###
+
+- The list page uses the full page width so all columns, including the Edit and Delete buttons, are visible.
+- The list shows the calculated KDA Ratio, ACS and KAST % for each match.
+- After saving a match, a message shows the player, agent, map and the calculated statistics.
+
+### Testing ###
+
+1. Add a match with Deaths greater than Rounds Played and check that the error message is shown.
+2. Send the same match with Postman to `POST /api/ValorantMatchService/v1/matches` and check that a `400` is returned.
+3. Add a match with KAST Rounds greater than Rounds Played and check that the error message is shown.
+4. Search by player name on the list page.
+5. Run the unit tests (`ValorantMatchBOTest`, `ValorantApiBOTest`, `ValorantMatchServiceTest`) and check that they all pass.

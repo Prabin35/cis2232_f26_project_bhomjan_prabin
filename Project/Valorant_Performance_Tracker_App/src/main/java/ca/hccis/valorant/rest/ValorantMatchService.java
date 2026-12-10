@@ -5,7 +5,6 @@ import ca.hccis.valorant.jpa.entity.ValorantMatch;
 import ca.hccis.valorant.repositories.ValorantMatchRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -16,7 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Service class for accessing Valorant matches using REST.
+ * REST service for accessing Valorant matches.
+ * Base path: /api/ValorantMatchService/v1/matches
  *
  * @author Prabin Bhomjan
  * @since 20260928
@@ -26,13 +26,19 @@ import java.util.List;
 public class ValorantMatchService {
 
     private final ValorantMatchRepository repo;
-   // private final DefaultErrorAttributes errorAttributes;
 
     @Autowired
     public ValorantMatchService(ValorantMatchRepository repo) {
         this.repo = repo;
     }
 
+    /**
+     * Get all matches.
+     *
+     * @return 200 with the list of matches, or 204 if there are none
+     * @author Prabin Bhomjan
+     * @since 20261204
+     */
     @GetMapping
     public ResponseEntity<List<ValorantMatch>> getAll() {
 
@@ -47,6 +53,14 @@ public class ValorantMatchService {
         return ResponseEntity.ok(matches);
     }
 
+    /**
+     * Get one match by id.
+     *
+     * @param id id of the match
+     * @return 200 with the match, or 404 if not found
+     * @author Prabin Bhomjan
+     * @since 20261204
+     */
     @GetMapping("/{id}")
     public ResponseEntity<ValorantMatch> getById(@PathVariable Integer id) {
 
@@ -55,6 +69,14 @@ public class ValorantMatchService {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Delete one match by id.
+     *
+     * @param id id of the match
+     * @return 204 if deleted, or 404 if not found
+     * @author Prabin Bhomjan
+     * @since 20261204
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
 
@@ -66,21 +88,47 @@ public class ValorantMatchService {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Add a new match. The match is checked against the entity validation
+     * rules and the business rules before it is saved.
+     *
+     * @param obj           match sent in the request body
+     * @param bindingResult result of the entity validation
+     * @return 201 with the saved match, or 400 with the list of errors
+     * @author Prabin Bhomjan
+     * @since 20261204
+     */
     @PostMapping
-    public ResponseEntity<?> create(@Valid @RequestBody ValorantMatch obj , BindingResult bindingResult) {
-        List<String>errors = new ArrayList<>();
-        for (FieldError error : bindingResult.getFieldErrors()){
+    public ResponseEntity<?> create(@Valid @RequestBody ValorantMatch obj, BindingResult bindingResult) {
+
+        //Collect all the problems with the match in one list.
+        List<String> errors = new ArrayList<>();
+        for (FieldError error : bindingResult.getFieldErrors()) {
             errors.add(error.getField() + ": " + error.getDefaultMessage());
         }
-        errors.addAll(ValorantMatchValidationBO.validateKastRounds(obj));
+        errors.addAll(ValorantMatchValidationBO.validateMatch(obj));
 
-        if (!errors.isEmpty()){
+        //If there is any problem, send 400 and do not save.
+        if (!errors.isEmpty()) {
             return ResponseEntity.badRequest().body(errors);
         }
+
         ValorantMatch saved = repo.save(obj);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
+    /**
+     * Update an existing match. The match is checked against the entity
+     * validation rules and the business rules before it is saved.
+     *
+     * @param id            id of the match to update
+     * @param obj           match sent in the request body
+     * @param bindingResult result of the entity validation
+     * @return 200 with the saved match, 400 with the list of errors, or 404
+     * if the match is not found
+     * @author Prabin Bhomjan
+     * @since 20261204
+     */
     @PutMapping("/{id}")
     public ResponseEntity<?> update(
             @PathVariable Integer id,
@@ -97,7 +145,7 @@ public class ValorantMatchService {
         for (FieldError error : bindingResult.getFieldErrors()) {
             errors.add(error.getField() + ": " + error.getDefaultMessage());
         }
-        errors.addAll(ValorantMatchValidationBO.validateKastRounds(obj));
+        errors.addAll(ValorantMatchValidationBO.validateMatch(obj));
 
         //If there is any problem, send 400 and do not save.
         if (!errors.isEmpty()) {
