@@ -1,34 +1,82 @@
-<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-    <head th:replace="fragments/head :: head">
-        <title id="pageTitle" th:text="#{application.name}">App name</title>
-    </head>
-    <body>
-    <nav th:replace="fragments/navHeader :: navbar"></nav>
-    <div class="container has-text-centered">
-        <h2 class="title is-2" th:text="#{about}"></h2>
-        <table class="wbb centered">
-            <tr class="centered2">
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head">
+    <title id="pageTitle" th:text="#{application.name}">App name</title>
+</head>
+<body>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+
+<!-- Page styles. !important is needed to override the global rules in styles.css -->
+<style>
+    .about-page .about-card {
+        max-width: 650px;
+        margin: 0 auto;
+        background-color: #1e293b;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .about-page .about-table {
+        display: table !important;
+        width: 100% !important;
+        border-collapse: collapse;
+    }
+    .about-page .about-table th {
+        background-color: #ff4655 !important;
+        color: #ffffff !important;
+        padding: 14px 24px !important;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        text-align: left;
+    }
+    .about-page .about-table td {
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+        padding: 16px 24px !important;
+        border-bottom: 1px solid #334155;
+        text-align: left;
+        font-size: 1.05rem;
+    }
+    .about-page .about-table tr:last-child td {
+        border-bottom: none;
+    }
+    .about-page .about-table tbody tr:hover td {
+        background-color: #2b3a52 !important;
+    }
+    .about-page .role {
+        color: #cbd5e1 !important;
+    }
+</style>
+
+<div class="container has-text-centered about-page">
+    <h2 class="title is-2" th:text="#{about}">About</h2>
+
+    <div class="about-card">
+        <table class="about-table">
+            <thead>
+            <tr>
                 <th>Member Name</th>
-                <th>&nbsp;&nbsp;</th>
                 <th>Role</th>
             </tr>
+            </thead>
+            <tbody>
             <tr>
                 <td>Brian</td>
-                <td>&nbsp;&nbsp;</td>
-                <td>Business Representative</td>
+                <td class="role">Business Representative</td>
             </tr>
             <tr>
                 <td>Prabin Bhomjan</td>
-                <td>&nbsp;&nbsp;</td>
-                <td>Lead Developer</td>
+                <td class="role">Lead Developer</td>
             </tr>
             <tr>
                 <td>Hassan</td>
-                <td>&nbsp;&nbsp;</td>
-                <td>Project Manager / QA</td>
+                <td class="role">Project Manager / QA</td>
             </tr>
+            </tbody>
         </table>
     </div>
-    </body>
-    <footer th:replace="fragments/footer :: footer"></footer>
+</div>
+
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
 </html>

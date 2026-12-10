@@ -3,33 +3,190 @@
 <head th:replace="fragments/head :: headerFragment"></head>
 <body>
 <nav th:replace="fragments/navHeader :: navbar"></nav>
-<section class="section"><div class="container">
-<h1 class="title">Player Performance Report</h1>
-<p><strong>Player:</strong> <span th:text="${playerName}"></span></p>
-<p th:unless="${hasRows}">No matches found for this player. No file was created.</p>
-<div th:if="${hasRows}">
-<p>Report saved to: <span th:text="${filePath}"></span></p>
-<table class="table is-striped is-fullwidth"><thead><tr>
-<th>Agent</th><th>Map</th><th>Kills</th><th>Deaths</th><th>Assists</th><th>KDA</th><th>ACS</th><th>KAST %</th>
-</tr></thead><tbody><tr th:each="row : ${rows}">
-<td th:text="${row.agent}"></td><td th:text="${row.map}"></td>
-<td th:text="${row.kills}"></td><td th:text="${row.deaths}"></td><td th:text="${row.assists}"></td>
-<td th:text="${#numbers.formatDecimal(row.kda,1,2)}"></td>
-<td th:text="${#numbers.formatDecimal(row.acs,1,2)}"></td>
-<td th:text="${#numbers.formatDecimal(row.kast,1,2)}"></td>
-</tr></tbody></table>
-<h2 class="subtitle">Average Combat Score by Match</h2>
-<div style="max-width:750px"><canvas id="acsChart"></canvas></div>
-<script th:inline="javascript">
-    // Chart data is passed from the controller to Thymeleaf.
-    const labels = /*[[${labels}]]*/ [];
-    const scores = /*[[${acsValues}]]*/ [];
-    new Chart(document.getElementById('acsChart'), {
-        type: 'bar',
-        data: {labels: labels, datasets: [{label: 'Simplified ACS', data: scores, backgroundColor: '#FF4655'}]},
-        options: {scales: {y: {beginAtZero: true}}}
-    });
-</script>
-</div><a class="button" th:href="@{/report/player}">New Report</a>
-</div></section><footer th:replace="fragments/footer :: footer"></footer>
-</body></html>
+
+<!-- Page styles. !important is needed to override the global rules in styles.css -->
+<style>
+    .report-page .report-card {
+        background-color: #1e293b;
+        border-left: 6px solid #ff4655;
+        border-radius: 10px;
+        padding: 20px 26px;
+        margin-bottom: 28px;
+    }
+    .report-page .player-label {
+        color: #94a3b8 !important;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+    .report-page .player-name {
+        color: #ffffff !important;
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 2px 0 10px 0;
+    }
+    .report-page .file-path {
+        color: #cbd5e1 !important;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+    .report-page .file-path strong {
+        color: #ff4655 !important;
+    }
+    .report-page .report-table {
+        display: table !important;
+        width: 100% !important;
+        border-collapse: collapse;
+        background-color: #1e293b;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .report-page .report-table th {
+        background-color: #ff4655 !important;
+        color: #ffffff !important;
+        padding: 14px 22px !important;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        text-align: center;
+    }
+    .report-page .report-table td {
+        color: #ffffff !important;
+        padding: 14px 22px !important;
+        text-align: center;
+        border-bottom: 1px solid #334155;
+    }
+    .report-page .report-table th.text-left,
+    .report-page .report-table td.text-left {
+        text-align: left;
+    }
+    .report-page .report-table tbody tr:hover {
+        background-color: #2b3a52;
+    }
+    .report-page .section-title {
+        color: #ff4655 !important;
+        font-size: 1.4rem;
+        margin: 36px 0 16px 0;
+    }
+    .report-page .chart-card {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: #1e293b;
+        padding: 24px;
+        border-radius: 10px;
+    }
+    .report-page .empty-message {
+        color: #ffffff !important;
+        font-size: 1.1rem;
+    }
+    .report-page .new-report-btn {
+        background-color: #ff4655;
+        color: #ffffff !important;
+        border-radius: 8px;
+        padding: 12px 26px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 32px;
+    }
+    .report-page .new-report-btn:hover {
+        background-color: #e03a48;
+    }
+</style>
+
+<section class="section report-page">
+    <div class="container">
+
+        <h1 class="title">Player Performance Report</h1>
+
+        <!-- Player summary card -->
+        <div class="report-card">
+            <p class="player-label">Player</p>
+            <p class="player-name" th:text="${playerName}">Player</p>
+            <p class="file-path" th:if="${hasRows}">
+                <strong>Report saved to:</strong>
+                <span th:text="${filePath}"></span>
+            </p>
+            <p class="empty-message" th:unless="${hasRows}">
+                No matches found for this player. No file was created.
+            </p>
+        </div>
+
+        <div th:if="${hasRows}">
+
+            <!-- Report table -->
+            <div style="overflow-x:auto;">
+                <table class="report-table">
+                    <thead>
+                    <tr>
+                        <th class="text-left">Agent</th>
+                        <th class="text-left">Map</th>
+                        <th>Kills</th>
+                        <th>Deaths</th>
+                        <th>Assists</th>
+                        <th>KDA</th>
+                        <th>ACS</th>
+                        <th>KAST %</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${rows}">
+                        <td class="text-left" th:text="${row.agent}"></td>
+                        <td class="text-left" th:text="${row.map}"></td>
+                        <td th:text="${row.kills}"></td>
+                        <td th:text="${row.deaths}"></td>
+                        <td th:text="${row.assists}"></td>
+                        <td th:text="${#numbers.formatDecimal(row.kda,1,2)}"></td>
+                        <td th:text="${#numbers.formatDecimal(row.acs,1,2)}"></td>
+                        <td th:text="${#numbers.formatDecimal(row.kast,1,2)} + '%'"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ACS chart -->
+            <h2 class="section-title">Average Combat Score by Match</h2>
+            <div class="chart-card">
+                <canvas id="acsChart"></canvas>
+            </div>
+
+            <script th:inline="javascript">
+                // Chart data is passed from the controller to Thymeleaf.
+                const labels = /*[[${labels}]]*/ [];
+                const scores = /*[[${acsValues}]]*/ [];
+
+                // Light text so the chart is readable on the dark background.
+                Chart.defaults.color = '#ffffff';
+
+                new Chart(document.getElementById('acsChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Simplified ACS',
+                            data: scores,
+                            backgroundColor: '#FF4655',
+                            borderRadius: 6,
+                            maxBarThickness: 80
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {beginAtZero: true, grid: {color: '#334155'}},
+                            x: {grid: {display: false}}
+                        }
+                    }
+                });
+            </script>
+        </div>
+
+        <!-- Back to the input page -->
+        <a class="new-report-btn" th:href="@{/report/player}">New Report</a>
+
+    </div>
+</section>
+
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

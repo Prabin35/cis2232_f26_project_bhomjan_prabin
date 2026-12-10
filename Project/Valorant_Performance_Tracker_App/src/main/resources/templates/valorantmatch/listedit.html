@@ -8,62 +8,152 @@
 </head>
 <body>
 <nav th:replace="fragments/navHeader :: navbar"></nav>
-<div class="container my-4">
+
+<!-- Page styles. !important is needed to override the global rules in styles.css -->
+<style>
+    .listedit-page .edit-card {
+        background-color: #1e293b;
+        border-radius: 10px;
+        padding: 20px;
+        overflow-x: auto;
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+    .listedit-page .edit-table {
+        display: table !important;
+        width: 100% !important;
+        table-layout: fixed;
+        border-collapse: collapse;
+        background-color: #1e293b !important;
+    }
+    .listedit-page .edit-table th {
+        background-color: #ff4655 !important;
+        color: #ffffff !important;
+        padding: 12px 6px !important;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .listedit-page .edit-table td {
+        padding: 8px 6px !important;
+        border-bottom: 1px solid #334155;
+        background-color: #1e293b !important;
+        text-align: center;
+    }
+    .listedit-page .edit-table tbody tr:hover td {
+        background-color: #2b3a52 !important;
+    }
+    .listedit-page .edit-table input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        border: 2px solid #334155;
+        border-radius: 6px;
+        background-color: #0f172a;
+        color: #ffffff;
+        font-size: 0.95rem;
+        text-align: center;
+    }
+    .listedit-page .edit-table input:focus {
+        outline: none;
+        border-color: #ff4655;
+    }
+    /* Each column gets a fixed share of the width (4 + 3x12 + 6x10 = 100%) */
+    .listedit-page .col-id   { width: 4%; }
+    .listedit-page .col-text { width: 12%; }
+    .listedit-page .col-num  { width: 10%; }
+    .listedit-page .edit-table input.id-input {
+        background-color: #334155;
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
+    .listedit-page .button-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .listedit-page .save-btn {
+        background-color: #ff4655;
+        color: #ffffff !important;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .listedit-page .save-btn:hover {
+        background-color: #e03a48;
+    }
+    .listedit-page .reset-btn {
+        background-color: transparent;
+        color: #ffffff !important;
+        border: 2px solid #64748b;
+        border-radius: 8px;
+        padding: 8px 22px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .listedit-page .reset-btn:hover {
+        border-color: #ffffff;
+    }
+</style>
+
+<div class="container-fluid px-4 my-4 listedit-page">
     <h2 class="mb-3 text-center title">Valorant Match List for Edit</h2>
     <h2 class="mb-3 text-center error" th:if="${not #strings.isEmpty(messageError)}" th:text="${messageError}">Message
         from controller</h2>
     <h2 class="mb-3 text-center success" th:if="${not #strings.isEmpty(messageSuccess)}" th:text="${messageSuccess}">
         Message success from controller</h2>
 
-    <div class="table-responsive">
+    <div class="edit-card">
         <form action="#" th:action="@{/valorantmatch/list/edit/submit}" th:object="${form}"
               method="post">
-            <fieldset>
-                <input type="submit" id="submitButton" th:value="Save">
-                <input type="reset" id="resetButton" name="reset" th:value="Reset"/>
-                <table class="table table-striped table-hover align-middle">
-                    <thead class="table-dark text-center">
-                    <tr>
-                        <th>ID</th>
-                        <th>Player Name</th>
-                        <th>Agent</th>
-                        <th>Map</th>
-                        <th>Kills</th>
-                        <th>Deaths</th>
-                        <th>Assists</th>
-                        <th>Damage Dealt</th>
-                        <th>Rounds Played</th>
-                        <th>KAST Rounds</th>
-                    </tr>
-                    </thead>
 
-                    <tbody>
+            <!-- Save and Reset buttons -->
+            <div class="button-row">
+                <input type="submit" id="submitButton" class="save-btn" th:value="Save">
+                <input type="reset" id="resetButton" name="reset" class="reset-btn" th:value="Reset"/>
+            </div>
 
-                    <tr th:each="current,itemStat : ${form.matches}">
-                        <td><input th:field="*{matches[__${itemStat.index}__].matchId}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].playerName}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].agent}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].mapName}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].kills}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].deaths}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].assists}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].damage}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].rounds}"/></td>
-                        <td><input th:field="*{matches[__${itemStat.index}__].kastRounds}"/></td>
-                    </tr>
+            <table class="edit-table">
+                <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th class="col-text">Player Name</th>
+                    <th class="col-text">Agent</th>
+                    <th class="col-text">Map</th>
+                    <th class="col-num">Kills</th>
+                    <th class="col-num">Deaths</th>
+                    <th class="col-num">Assists</th>
+                    <th class="col-num">Damage</th>
+                    <th class="col-num">Rounds</th>
+                    <th class="col-num">KAST Rounds</th>
+                </tr>
+                </thead>
 
-                    <!-- Message when no data -->
-                    <tr th:if="${#lists.isEmpty(form.matches)}">
-                        <td colspan="10" class="text-center text-muted py-4">
-                            No matches found.
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </fieldset>
+                <tbody>
+                <tr th:each="current,itemStat : ${form.matches}">
+                    <!-- ID is read only so it can not be changed by mistake -->
+                    <td><input class="id-input" readonly th:field="*{matches[__${itemStat.index}__].matchId}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].playerName}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].agent}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].mapName}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].kills}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].deaths}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].assists}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].damage}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].rounds}"/></td>
+                    <td><input th:field="*{matches[__${itemStat.index}__].kastRounds}"/></td>
+                </tr>
+                </tbody>
+            </table>
+
         </form>
     </div>
-
 
 </div>
 <footer th:replace="fragments/footer :: footer"></footer>

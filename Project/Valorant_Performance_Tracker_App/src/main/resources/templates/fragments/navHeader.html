@@ -24,10 +24,12 @@
             <!-- Sprint 2 - Link to the Player Performance Report -->
             <a class="navbar-item accent" th:href="@{/report/player}">Player Report</a>
 
+            <!-- Sprint 3 - Match CRUD pages -->
             <div class="navbar-item has-dropdown is-hoverable">
                 <a th:href="@{/valorantmatch}" href="/valorantmatch/" class="accent navbar-link">Matches</a>
                 <div class="accent-background navbar-dropdown">
                     <a th:href="@{/valorantmatch}" class="accent navbar-item">View</a>
+                    <a th:href="@{/valorantmatch/add}" class="accent navbar-item">Add</a>
                     <a th:href="@{/valorantmatch/list/edit}" class="accent navbar-item">List Edit</a>
                 </div>
             </div>
@@ -41,14 +43,11 @@
                 </div>
             </div>
 
-            <div class="navbar-end">
-                <div class="navbar-item has-dropdown is-hoverable">
-                    <a th:href="@{/about}" href="/about" class="accent navbar-link">Other</a>
-                    <div class="accent-background navbar-dropdown">
-                        <a th:href="@{/about}" href="/about" class="accent navbar-item">About</a>
-                        <hr class="navbar-divider">
-                        <a th:href="@{/pirate}" href="/pirate" class="accent navbar-item">Pirate</a>
-                    </div>
+            <!-- Other pages -->
+            <div class="navbar-item has-dropdown is-hoverable">
+                <a th:href="@{/about}" href="/about" class="accent navbar-link">Other</a>
+                <div class="accent-background navbar-dropdown">
+                    <a th:href="@{/about}" href="/about" class="accent navbar-item">About</a>
                 </div>
             </div>
 

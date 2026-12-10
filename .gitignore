@@ -29,3 +29,7 @@ replay_pid*
 target/
 .idea/dataSources/
 Project/Valorant_Performance_Tracker_App/.idea/dataSources.xml
+
+# IntelliJ files that should not be committed
+Project/Valorant_Performance_Tracker_App/.idea/db-forest-config.xml
+Project/console_application_client_which_calls_rest/.idea/
